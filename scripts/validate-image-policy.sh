@@ -603,24 +603,28 @@ check_support_package_static_files() {
     require_assignment usr/lib/systemd/system/piccolod.service StartLimitIntervalSec 900 "piccolod bounded start interval"
     require_assignment usr/lib/systemd/system/piccolod.service StartLimitBurst 3 "piccolod bounded start burst"
     require_assignment usr/lib/systemd/system/piccolod.service OnFailure piccolod-start-limit-recovery.service "piccolod start-limit recovery handoff"
+    require_assignment usr/lib/systemd/system/piccolod.service After 'network-online.target network.target local-fs.target blk-availability.service' "piccolod shutdown-before-storage ordering"
     require_absent_regex usr/lib/systemd/system/piccolod.service '^[[:space:]]*StartLimitAction=' "piccolod leaves start-limit action to the recovery companion"
     require_assignment usr/lib/systemd/system/piccolod.service ExecStopPost '/usr/bin/piccolod --record-service-exit' "piccolod unexpected-exit recorder"
     require_assignment usr/lib/systemd/system/piccolod.service Restart always "piccolod access-plane restart policy"
     require_assignment usr/lib/systemd/system/piccolod.service RestartSec 5 "piccolod bounded restart delay"
     require_assignment usr/lib/systemd/system/piccolod.service TasksMax 15% "piccolod finite task budget"
     require_assignment usr/lib/systemd/system/piccolod.service WatchdogSec 60 "piccolod service watchdog"
+    require_assignment usr/lib/systemd/system/piccolod.service TimeoutStopSec 210 "piccolod bounded graceful-shutdown allowance"
     require_assignment usr/lib/systemd/system/piccolod.service KillMode mixed "piccolod graceful-main/final-cgroup cleanup"
     require_effective_systemd_assignment user@.service OOMScoreAdjust -250 "effective user manager OOM protection"
     require_effective_systemd_assignment piccolod.service OOMScoreAdjust -500 "effective piccolod control-plane OOM protection"
     require_effective_systemd_assignment piccolod.service StartLimitIntervalSec 900 "effective piccolod bounded start interval" Unit
     require_effective_systemd_assignment piccolod.service StartLimitBurst 3 "effective piccolod bounded start burst" Unit
     require_effective_systemd_assignment piccolod.service OnFailure piccolod-start-limit-recovery.service "effective piccolod start-limit recovery handoff" Unit
+    require_effective_systemd_assignment piccolod.service After 'network-online.target network.target local-fs.target blk-availability.service' "effective piccolod shutdown-before-storage ordering" Unit
     require_effective_systemd_assignment piccolod.service StartLimitAction none "effective piccolod leaves start-limit action to the recovery companion" Unit 1
     require_effective_systemd_assignment piccolod.service ExecStopPost '/usr/bin/piccolod --record-service-exit' "effective piccolod unexpected-exit recorder"
     require_effective_systemd_assignment piccolod.service Restart always "effective piccolod access-plane restart policy"
     require_effective_systemd_assignment piccolod.service RestartSec 5 "effective piccolod bounded restart delay"
     require_effective_systemd_assignment piccolod.service TasksMax 15% "effective piccolod finite task budget"
     require_effective_systemd_assignment piccolod.service WatchdogSec 60 "effective piccolod service watchdog"
+    require_effective_systemd_assignment piccolod.service TimeoutStopSec 210 "effective piccolod bounded graceful-shutdown allowance"
     require_effective_systemd_assignment piccolod.service KillMode mixed "effective piccolod graceful-main/final-cgroup cleanup"
     require_file usr/lib/systemd/system/piccolod-start-limit-recovery.service "piccolod start-limit recovery unit"
     require_executable usr/libexec/piccolod-start-limit-recovery "piccolod start-limit recovery helper"
