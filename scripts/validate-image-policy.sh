@@ -667,6 +667,9 @@ check_support_package_static_files() {
     require_same_file usr/lib/NetworkManager/conf.d/piccolo-bootstrap-dns.conf packages/piccolo-os-support/piccolo-bootstrap-dns.conf "NetworkManager bootstrap DNS policy"
     require_regex usr/lib/NetworkManager/conf.d/piccolo-bootstrap-dns.conf '^\[main\]$' "NetworkManager bootstrap DNS main section"
     require_regex usr/lib/NetworkManager/conf.d/piccolo-bootstrap-dns.conf '^dns=none$' "NetworkManager does not manage resolv.conf"
+    require_same_file usr/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf packages/piccolo-os-support/piccolo-ipv4-address-check.conf "NetworkManager IPv4 address check policy"
+    require_regex usr/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf '^\[connection-piccolo-ipv4-address-check\]$' "NetworkManager IPv4 address check section"
+    require_regex usr/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf '^ipv4\.dad-timeout=0$' "NetworkManager IPv4 address check is off"
     require_same_file usr/libexec/piccolo/bootstrap-dns.sh packages/piccolo-os-support/piccolo-bootstrap-dns.sh "bootstrap DNS helper"
     require_executable usr/libexec/piccolo/bootstrap-dns.sh "bootstrap DNS helper"
     require_bootstrap_resolv_conf
@@ -730,7 +733,7 @@ case "$arch" in
 esac
 
 check_rpm_package_installed piccolo-os-support
-check_rpm_package_min_version piccolo-os-support 0.3.16
+check_rpm_package_min_version piccolo-os-support 0.3.17
 check_rpm_package_installed piccolod
 check_rpm_package_min_version piccolod 0.2.40
 check_snapper_policy

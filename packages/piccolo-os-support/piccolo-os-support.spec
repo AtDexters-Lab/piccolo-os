@@ -1,5 +1,5 @@
 Name:           piccolo-os-support
-Version:        0.3.16
+Version:        0.3.17
 Release:        0
 Summary:        Piccolo OS policy/meta package
 License:        AGPL-3.0-or-later
@@ -30,6 +30,7 @@ Source23:       piccolo-bootstrap-dns.conf
 Source24:       piccolo-bootstrap-dns.sh
 Source25:       piccolo-user-session-oom.conf
 Source26:       piccolo-build-key-reconcile.sh
+Source27:       piccolo-ipv4-address-check.conf
 
 # ==============================================================================
 # KEY ROTATION SOP (STANDARD OPERATING PROCEDURE)
@@ -256,6 +257,9 @@ install -D -m 644 %{SOURCE25} %{buildroot}%{_prefix}/lib/systemd/system/user@.se
 # snapshot before and after transactional commands.
 install -D -m 755 %{SOURCE26} %{buildroot}%{_prefix}/lib/tukit/plugins/50-piccolo-build-key-reconcile
 
+# 22. Keep a late IPv4 address conflict from cutting the server off
+install -D -m 644 %{SOURCE27} %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf
+
 %check
 # Validate the firewall zone XML
 xmllint --noout %{buildroot}%{_prefix}/lib/firewalld/zones/piccolo.xml
@@ -280,6 +284,10 @@ trap 'rm -f "$BOOTSTRAP_DNS_TEST"' EXIT
 %{buildroot}%{_libexecdir}/piccolo/bootstrap-dns.sh check "$BOOTSTRAP_DNS_TEST"
 printf '%s\n' 'nameserver 192.168.0.201' >> "$BOOTSTRAP_DNS_TEST"
 ! %{buildroot}%{_libexecdir}/piccolo/bootstrap-dns.sh check "$BOOTSTRAP_DNS_TEST"
+
+# Validate that NetworkManager's IPv4 address conflict check is off.
+grep -q '^\[connection-piccolo-ipv4-address-check\]$' %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf
+grep -q '^ipv4\.dad-timeout=0$' %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf
 
 # Validate the Snapper appliance policy helper.
 SNAPPER_TEST_CONFIG=$(mktemp)
@@ -537,6 +545,7 @@ fi
 %dir %{_prefix}/lib/NetworkManager/conf.d
 %{_prefix}/lib/NetworkManager/conf.d/piccolo-wifi-powersave.conf
 %{_prefix}/lib/NetworkManager/conf.d/piccolo-bootstrap-dns.conf
+%{_prefix}/lib/NetworkManager/conf.d/piccolo-ipv4-address-check.conf
 %dir %{_libexecdir}/piccolo
 %{_libexecdir}/piccolo/bootstrap-dns.sh
 %{_libexecdir}/piccolo/clock-epoch.sh
@@ -562,6 +571,10 @@ fi
 %dir /var/lib/piccolo
 
 %changelog
+* Wed Dec 30 2026 Piccolo Team <dev@piccolo.local> 0.3.17-0
+- Switch off NetworkManager's IPv4 address conflict check, which cut a server
+  off when another device answered late for the same address.
+
 * Thu Jul 23 2026 Piccolo Team <dev@piccolo.local> 0.3.16-0
 - Reconcile package-shipped openSUSE and Piccolo key certificates inside
   writable transactional snapshots.
